@@ -1,0 +1,8 @@
+# Lightweight CI install: heuristic pipeline, lint, and tests. TensorFlow is omitted.
+pandas>=2.2.3
+scikit-learn>=1.6.1
+opencv-python-headless>=4.11.0
+numpy>=2.2.0
+Pillow>=13.0.0
+pytest>=8.3.5
+ruff>=0.11.0
