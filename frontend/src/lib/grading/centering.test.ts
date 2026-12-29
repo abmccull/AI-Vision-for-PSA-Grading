@@ -42,4 +42,13 @@ describe("measureCentering", () => {
     expect(shifted.horizontalRatio).toBeGreaterThan(balanced.horizontalRatio);
     expect(shifted.score).toBeLessThanOrEqual(balanced.score);
   });
+
+  it("keeps the outer border when the card fills the frame", () => {
+    const cropped = measureCentering(
+      makeSyntheticCard({ margin: 0, leftBorder: 54, rightBorder: 12 }),
+    );
+    expect(cropped.cardBox.x).toBeLessThan(8);
+    expect(cropped.horizontalRatio).toBeGreaterThan(0.7);
+    expect(cropped.score).toBeLessThanOrEqual(6);
+  });
 });

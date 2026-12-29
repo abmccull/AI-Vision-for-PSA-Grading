@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 TARGET_SIZE = (224, 224)
 MAX_PIXELS = 20_000_000
@@ -23,7 +23,8 @@ def load_rgb_image(path: str | Path) -> Image.Image:
     try:
         with Image.open(file_path) as image:
             image.load()
-            rgb = image.convert("RGB")
+            oriented = ImageOps.exif_transpose(image) or image
+            rgb = oriented.convert("RGB")
     except (UnidentifiedImageError, OSError) as exc:
         raise ImageLoadError(f"Could not decode image: {file_path}") from exc
 

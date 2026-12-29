@@ -40,3 +40,15 @@ def test_tiny_png_round_trip(tmp_path: Path) -> None:
     Image.new("RGB", (32, 48), (10, 20, 30)).save(path)
     assert load_rgb_image(path).size == (32, 48)
     make_card_image(tmp_path / "again.jpg")
+
+
+def test_load_rgb_image_applies_exif_orientation(tmp_path: Path) -> None:
+    source = tmp_path / "portrait.jpg"
+    make_card_image(source, size=(500, 700))
+    sideways = Image.open(source).transpose(Image.Transpose.ROTATE_270)
+    exif = sideways.getexif()
+    exif[274] = 6
+    path = tmp_path / "exif.jpg"
+    sideways.save(path, exif=exif)
+    loaded = load_rgb_image(path)
+    assert loaded.size == (500, 700)

@@ -44,13 +44,57 @@ function findEdge(
   return length - 1;
 }
 
+function nextChange(
+  sample: (index: number) => number,
+  start: number,
+  end: number,
+  threshold: number,
+): number | null {
+  const baseline = sample(start);
+  const step = start <= end ? 1 : -1;
+  for (let i = start + step; step > 0 ? i <= end : i >= end; i += step) {
+    if (Math.abs(sample(i) - baseline) >= threshold) {
+      return i;
+    }
+  }
+  return null;
+}
+
+function resolveCardEdge(
+  length: number,
+  sample: (index: number) => number,
+  fromStart: boolean,
+  threshold: number,
+): number {
+  const outer = findEdge(length, sample, fromStart, threshold);
+  const inset = fromStart ? outer : length - 1 - outer;
+  if (inset <= Math.max(2, Math.floor(length * 0.02))) {
+    return fromStart ? 0 : length - 1;
+  }
+
+  const inner = fromStart
+    ? nextChange(sample, outer, Math.min(length - 1, outer + Math.floor(length * 0.35)), threshold)
+    : nextChange(sample, outer, Math.max(0, outer - Math.floor(length * 0.35)), threshold);
+  if (inner === null) {
+    // One transition and a wide inset usually means the photo is cropped to the card,
+    // so the first change is the artwork edge rather than a background-to-card edge.
+    return fromStart ? 0 : length - 1;
+  }
+
+  const border = Math.abs(inner - outer);
+  if (border < Math.max(2, Math.floor(length * 0.015))) {
+    return fromStart ? 0 : length - 1;
+  }
+  return outer;
+}
+
 export function detectCardBox(image: RasterImage): Rect {
   assertRaster(image);
   const threshold = 18;
-  const left = findEdge(image.width, (x) => columnMean(image, x, 0, image.height), true, threshold);
-  const right = findEdge(image.width, (x) => columnMean(image, x, 0, image.height), false, threshold);
-  const top = findEdge(image.height, (y) => rowMean(image, y, 0, image.width), true, threshold);
-  const bottom = findEdge(image.height, (y) => rowMean(image, y, 0, image.width), false, threshold);
+  const left = resolveCardEdge(image.width, (x) => columnMean(image, x, 0, image.height), true, threshold);
+  const right = resolveCardEdge(image.width, (x) => columnMean(image, x, 0, image.height), false, threshold);
+  const top = resolveCardEdge(image.height, (y) => rowMean(image, y, 0, image.width), true, threshold);
+  const bottom = resolveCardEdge(image.height, (y) => rowMean(image, y, 0, image.width), false, threshold);
 
   const x = clamp(left, 0, image.width - 2);
   const y = clamp(top, 0, image.height - 2);

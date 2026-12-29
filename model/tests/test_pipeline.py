@@ -15,6 +15,17 @@ def test_centering_detects_balanced_borders(card_photo: Path) -> None:
     assert report.score >= 7
 
 
+def test_cropped_card_keeps_outer_border(tmp_path: Path) -> None:
+    report = measure_centering(
+        load_rgb_image(
+            make_card_image(tmp_path / "cropped.jpg", margin=0, left_border=54, right_border=12)
+        )
+    )
+    assert report.card_box[0] < 8
+    assert report.horizontal_ratio > 0.7
+    assert report.score <= 6
+
+
 def test_off_center_card_shifts_horizontal_ratio(tmp_path: Path) -> None:
     balanced = measure_centering(load_rgb_image(make_card_image(tmp_path / "balanced.jpg")))
     shifted = measure_centering(

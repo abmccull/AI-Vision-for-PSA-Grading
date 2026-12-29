@@ -39,13 +39,43 @@ def _first_change(values: np.ndarray, threshold: float, from_start: bool) -> int
     return int(values.size - 1)
 
 
+def _next_change(values: np.ndarray, start: int, end: int, threshold: float) -> int | None:
+    if values.size == 0:
+        return None
+    baseline = float(values[start])
+    step = 1 if start <= end else -1
+    index = start + step
+    while (step > 0 and index <= end) or (step < 0 and index >= end):
+        if abs(float(values[index]) - baseline) >= threshold:
+            return index
+        index += step
+    return None
+
+
+def _resolve_card_edge(values: np.ndarray, from_start: bool, threshold: float) -> int:
+    length = int(values.size)
+    outer = _first_change(values, threshold, from_start)
+    inset = outer if from_start else length - 1 - outer
+    if inset <= max(2, int(length * 0.02)):
+        return 0 if from_start else length - 1
+
+    limit = max(1, int(length * 0.35))
+    inner_end = min(length - 1, outer + limit) if from_start else max(0, outer - limit)
+    inner = _next_change(values, outer, inner_end, threshold)
+    if inner is None:
+        return 0 if from_start else length - 1
+    if abs(inner - outer) < max(2, int(length * 0.015)):
+        return 0 if from_start else length - 1
+    return outer
+
+
 def detect_card_box(luma: np.ndarray) -> tuple[int, int, int, int]:
     col_means = luma.mean(axis=0)
     row_means = luma.mean(axis=1)
-    left = _first_change(col_means, 18.0, True)
-    right = _first_change(col_means, 18.0, False)
-    top = _first_change(row_means, 18.0, True)
-    bottom = _first_change(row_means, 18.0, False)
+    left = _resolve_card_edge(col_means, True, 18.0)
+    right = _resolve_card_edge(col_means, False, 18.0)
+    top = _resolve_card_edge(row_means, True, 18.0)
+    bottom = _resolve_card_edge(row_means, False, 18.0)
     width = max(2, right - left + 1)
     height = max(2, bottom - top + 1)
     return left, top, width, height
