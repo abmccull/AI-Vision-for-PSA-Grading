@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Card estimator">
+  <rect width="32" height="32" rx="6" fill="#12202b"/>
+  <rect x="9" y="5" width="14" height="22" rx="1.5" fill="#f4efe6"/>
+  <rect x="11.5" y="8" width="9" height="16" fill="#1f4d3a"/>
+</svg>

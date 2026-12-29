@@ -3,12 +3,26 @@ __pycache__/
 *.py[cod]
 *.so
 venv/
+.venv/
 .env
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
 
 # Node
 node_modules/
 .next/
+out/
+*.tsbuildinfo
 .env*.local
+coverage/
+
+# Model artifacts
+model/data/**
+!model/data/README.md
+model/artifacts/
+*.keras
+*.h5
 
 # IDE
 .vscode/
@@ -17,3 +31,6 @@ node_modules/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local browser verification artifacts
+.playwright-mcp/
